@@ -1,2 +1,2 @@
-../../rtl/sha.sv
-../../rtl/sha_tb.sv
+../../rtl/sha2.sv
+../../rtl/sha2_tb.sv

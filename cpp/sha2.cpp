@@ -1,4 +1,4 @@
-#include "sha.h"
+#include "sha2.h"
 
 using namespace std;
 
@@ -50,27 +50,27 @@ uint64_t H_512[8] = {
 0x1f83d9abfb41bd6b,
 0x5be0cd19137e2179};
 
-template <class T> T SHA::ROTR(T x, int n)
+template <class T> T SHA2::ROTR(T x, int n)
 {
     return ((x >> n) | (x << (8*sizeof(T) - n)));
 }
 
-template <class T> T SHA::SHR(T x, int n)
+template <class T> T SHA2::SHR(T x, int n)
 {
     return (x >> n);
 }
 
-template <class T> T SHA::CH(T x, T y, T z)
+template <class T> T SHA2::CH(T x, T y, T z)
 {
     return (x & y) ^ ((~x) & z);
 }
 
-template <class T> T SHA::MAJ(T x, T y, T z)
+template <class T> T SHA2::MAJ(T x, T y, T z)
 {
     return (x & y) ^ (x & z) ^ (y & z);
 }
 
-template <class T> T SHA::BIGSIGMA(T x, int t, int k)
+template <class T> T SHA2::BIGSIGMA(T x, int t, int k)
 {
     if (k==256)
     {
@@ -96,7 +96,7 @@ template <class T> T SHA::BIGSIGMA(T x, int t, int k)
     }
 }
 
-template <class T> T SHA::SMALLSIGMA(T x, int t, int k)
+template <class T> T SHA2::SMALLSIGMA(T x, int t, int k)
 {
     if (k==256)
     {
@@ -122,7 +122,7 @@ template <class T> T SHA::SMALLSIGMA(T x, int t, int k)
     }
 }
 
-template <class T> int SHA::MASSAGE_BLOCK(uint8_t *in, int length, T **massage)
+template <class T> int SHA2::MASSAGE_BLOCK(uint8_t *in, int length, T **massage)
 {
     uint8_t word[sizeof(T)];
     T w;
@@ -185,7 +185,7 @@ template <class T> int SHA::MASSAGE_BLOCK(uint8_t *in, int length, T **massage)
     return n;
 }
 
-template <class T> void SHA::SHA_ALGORITHM(int N, T *H, T *M, T *K)
+template <class T> void SHA2::SHA2_ALGORITHM(int N, T *H, T *M, T *K)
 {
     int Tmax = sizeof(T) == 4 ? 64 : 80;
     int Bits = sizeof(T) == 4 ? 256 : 512;
@@ -238,7 +238,7 @@ template <class T> void SHA::SHA_ALGORITHM(int N, T *H, T *M, T *K)
     }
 }
 
-void SHA::SHA256(uint8_t *in, int length, uint8_t *out)
+void SHA2::SHA2_256(uint8_t *in, int length, uint8_t *out)
 {
     int N;
     uint32_t *M;
@@ -247,7 +247,7 @@ void SHA::SHA256(uint8_t *in, int length, uint8_t *out)
 
     N = MASSAGE_BLOCK(in,length,&M);
 
-    SHA_ALGORITHM(N,&H[0],&M[0],&K_256[0]);
+    SHA2_ALGORITHM(N,&H[0],&M[0],&K_256[0]);
 
     for (int i=0; i<8; i++)
     {
@@ -260,7 +260,7 @@ void SHA::SHA256(uint8_t *in, int length, uint8_t *out)
     free(M);
 }
 
-void SHA::SHA512(uint8_t *in, int length, uint8_t *out)
+void SHA2::SHA2_512(uint8_t *in, int length, uint8_t *out)
 {
     int N;
     uint64_t *M;
@@ -268,7 +268,7 @@ void SHA::SHA512(uint8_t *in, int length, uint8_t *out)
 
     N = MASSAGE_BLOCK(in,length,&M);
 
-    SHA_ALGORITHM(N,&H[0],&M[0],&K_512[0]);
+    SHA2_ALGORITHM(N,&H[0],&M[0],&K_512[0]);
 
     for (int i=0; i<8; i++)
     {

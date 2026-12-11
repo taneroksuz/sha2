@@ -9,7 +9,7 @@ export MAXTIME ?= 1000000000
 export DUMP ?= 0# 1 -> enable, 0 -> disable
 
 compile:
-	g++ -O3 ${BASEDIR}/cpp/sha.cpp ${BASEDIR}/cpp/main.cpp -o ${BASEDIR}/out/main
+	g++ -O3 ${BASEDIR}/cpp/sha2.cpp ${BASEDIR}/cpp/main.cpp -o ${BASEDIR}/out/main
 
 run:
 	${BASEDIR}/out/main ${PLAINTEXT_BYTES}

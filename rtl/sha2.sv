@@ -1,4 +1,4 @@
-module sha #(
+module sha2 #(
     parameter integer VARIANT = 256
 ) (
     input  logic                  rst,

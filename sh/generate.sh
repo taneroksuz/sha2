@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  sha_demo.sh
-#  Install OpenSSL, generate random plaintext, compute SHA-1 / SHA-256 / SHA-512
-#  Saves each hash and plaintext as separate .hex files
+# generate.sh — Generate random SHA-2 test vectors via OpenSSL
+# =============================================================================
+# Usage:
+#   ./generate.sh <PLAINTEXT_BYTES>
 #
-#  Usage: ./generate.sh [PLAINTEXT_BYTES]
+# Arguments:
+#   PLAINTEXT_BYTES   Number of random input bytes to hash
+#
+# Output folder: ./out/
+#   plaintext.hex   — random input as hex string
+#   sha2_256.hex    — SHA2-256 digest
+#   sha2_512.hex    — SHA2-512 digest
+#
+# Example:
+#   ./generate.sh 64
+#   ./generate.sh 1000
 # =============================================================================
 
 set -euo pipefail
@@ -30,13 +41,13 @@ usage() {
     echo "  $0 128    # 128 bytes"
     echo "  $0 1024   # 1 KB"
     echo ""
-    echo -e "${BOLD}Output files (in ./sha_output/):${RESET}"
+    echo -e "${BOLD}Output files (in ./out/):${RESET}"
     echo "  plaintext.bin       raw random binary"
     echo "  plaintext.hex       raw hex string (no spaces)"
     echo "  plaintext.txt       xxd formatted dump (offset + hex + ASCII)"
-    echo "  sha256.hex          SHA-256 digest hex"
-    echo "  sha512.hex          SHA-512 digest hex"
-    echo "  hashes.txt          all three digests together"
+    echo "  sha2_256.hex        SHA2-256 digest hex"
+    echo "  sha2_512.hex        SHA2-512 digest hex"
+    echo "  hashes.txt          both digests together"
 }
 
 # ── Parse & validate arguments ────────────────────────────────────────────────
@@ -56,11 +67,11 @@ OUT_DIR="./out"
 PLAIN_BIN="${OUT_DIR}/plaintext.bin"    # raw binary
 PLAIN_HEX="${OUT_DIR}/plaintext.hex"    # hex string
 PLAIN_TXT="${OUT_DIR}/plaintext.txt"    # xxd dump
-SHA256_HEX="${OUT_DIR}/sha256.hex"      # SHA-256 digest
-SHA512_HEX="${OUT_DIR}/sha512.hex"      # SHA-512 digest
+SHA2_256_HEX="${OUT_DIR}/sha2_256.hex"  # SHA2-256 digest
+SHA2_512_HEX="${OUT_DIR}/sha2_512.hex"  # SHA2-512 digest
 HASH_FILE="${OUT_DIR}/hashes.txt"       # combined summary
 
-echo -e "${BOLD}SHA Hash Demo${RESET}  |  plaintext=${PLAINTEXT_BYTES} bytes"
+echo -e "${BOLD}SHA2 Hash Demo${RESET}  |  plaintext=${PLAINTEXT_BYTES} bytes"
 
 # =============================================================================
 # 1. Install OpenSSL
@@ -129,33 +140,33 @@ echo ""
 echo -e "  ${YELLOW}$(cat "${PLAIN_HEX}")${RESET}"
 
 # =============================================================================
-# 4. Compute SHA hash sums — each saved to its own .hex file
+# 4. Compute SHA2 hash sums — each saved to its own .hex file
 # =============================================================================
-section "Step 4: Compute SHA hash sums"
+section "Step 4: Compute SHA2 hash sums"
 
-SHA256_HASH=$(openssl dgst -sha256 "${PLAIN_BIN}" | awk '{print $2}')
-SHA512_HASH=$(openssl dgst -sha512 "${PLAIN_BIN}" | awk '{print $2}')
+SHA2_256_HASH=$(openssl dgst -sha256 "${PLAIN_BIN}" | awk '{print $2}')
+SHA2_512_HASH=$(openssl dgst -sha512 "${PLAIN_BIN}" | awk '{print $2}')
 
 # Individual .hex files — just the bare digest string
-echo -n "${SHA256_HASH}" > "${SHA256_HEX}"
-echo -n "${SHA512_HASH}" > "${SHA512_HEX}"
+echo -n "${SHA2_256_HASH}" > "${SHA2_256_HEX}"
+echo -n "${SHA2_512_HASH}" > "${SHA2_512_HEX}"
 
 # Combined summary file
 {
-    echo "# SHA hash sums of: ${PLAIN_BIN}"
-    echo "# File size:        ${PLAINTEXT_BYTES} bytes"
-    echo "# Generated:        $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    echo "# SHA2 hash sums of: ${PLAIN_BIN}"
+    echo "# File size:         ${PLAINTEXT_BYTES} bytes"
+    echo "# Generated:         $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
     echo ""
-    printf "SHA-256  (256-bit):  %s\n" "${SHA256_HASH}"
-    printf "SHA-512  (512-bit):  %s\n" "${SHA512_HASH}"
+    printf "SHA2-256  (256-bit):  %s\n" "${SHA2_256_HASH}"
+    printf "SHA2-512  (512-bit):  %s\n" "${SHA2_512_HASH}"
 } > "${HASH_FILE}"
 
-ok "sha256.hex  ->  ${SHA256_HEX}"
-ok "sha512.hex  ->  ${SHA512_HEX}"
-ok "hashes.txt  ->  ${HASH_FILE}"
+ok "sha2_256.hex  ->  ${SHA2_256_HEX}"
+ok "sha2_512.hex  ->  ${SHA2_512_HEX}"
+ok "hashes.txt    ->  ${HASH_FILE}"
 echo ""
-printf "  ${MAGENTA}SHA-256  ${RESET}(256-bit)\n  %s\n\n" "${SHA256_HASH}"
-printf "  ${MAGENTA}SHA-512  ${RESET}(512-bit)\n  %s\n"   "${SHA512_HASH}"
+printf "  ${MAGENTA}SHA2-256  ${RESET}(256-bit)\n  %s\n\n" "${SHA2_256_HASH}"
+printf "  ${MAGENTA}SHA2-512  ${RESET}(512-bit)\n  %s\n"   "${SHA2_512_HASH}"
 
 # =============================================================================
 # 5. Verify — re-compute and compare against saved .hex files
@@ -180,8 +191,8 @@ check_hash() {
     fi
 }
 
-check_hash "sha256" "${PLAIN_BIN}" "${SHA256_HEX}"
-check_hash "sha512" "${PLAIN_BIN}" "${SHA512_HEX}"
+check_hash "sha2_256" "${PLAIN_BIN}" "${SHA2_256_HEX}"
+check_hash "sha2_512" "${PLAIN_BIN}" "${SHA2_512_HEX}"
 
 (( fail )) && exit 1
 
@@ -191,16 +202,16 @@ check_hash "sha512" "${PLAIN_BIN}" "${SHA512_HEX}"
 section "Summary"
 echo -e "  ${BOLD}File${RESET}                        ${BOLD}Contents${RESET}"
 echo    "  ─────────────────────────────────────────────────────────────"
-printf  "  %-28s  %s\n" "${PLAIN_BIN}"  "raw random binary (${PLAINTEXT_BYTES} bytes)"
-printf  "  %-28s  %s\n" "${PLAIN_HEX}"  "plaintext as hex string"
-printf  "  %-28s  %s\n" "${PLAIN_TXT}"  "xxd annotated dump"
-printf  "  %-28s  %s\n" "${SHA256_HEX}" "SHA-256 (256-bit) digest"
-printf  "  %-28s  %s\n" "${SHA512_HEX}" "SHA-512 (512-bit) digest"
-printf  "  %-28s  %s\n" "${HASH_FILE}"  "all three digests combined"
+printf  "  %-28s  %s\n" "${PLAIN_BIN}"    "raw random binary (${PLAINTEXT_BYTES} bytes)"
+printf  "  %-28s  %s\n" "${PLAIN_HEX}"    "plaintext as hex string"
+printf  "  %-28s  %s\n" "${PLAIN_TXT}"    "xxd annotated dump"
+printf  "  %-28s  %s\n" "${SHA2_256_HEX}" "SHA2-256 (256-bit) digest"
+printf  "  %-28s  %s\n" "${SHA2_512_HEX}" "SHA2-512 (512-bit) digest"
+printf  "  %-28s  %s\n" "${HASH_FILE}"    "both digests combined"
 echo ""
 echo -e "  ${BOLD}Algorithm   Digest size   Hash${RESET}"
 echo    "  ─────────────────────────────────────────────────────────────────────────────────────"
-printf  "  SHA-256     256-bit       %s\n" "${SHA256_HASH}"
-printf  "  SHA-512     512-bit       %s\n" "${SHA512_HASH}"
+printf  "  SHA2-256     256-bit       %s\n" "${SHA2_256_HASH}"
+printf  "  SHA2-512     512-bit       %s\n" "${SHA2_512_HASH}"
 echo ""
 ok "Done. Output files in ${OUT_DIR}/"

@@ -1,4 +1,4 @@
-#include "sha.h"
+#include "sha2.h"
 
 using namespace std;
 
@@ -71,20 +71,20 @@ int main(int argc, char *argv[])
 
     int D = atoi(argv[1]);
 
-    ifstream data_file       ("./out/plaintext.hex", fstream::in);
-    ifstream sha256_hash_file("./out/sha256.hex",    fstream::in);
-    ifstream sha512_hash_file("./out/sha512.hex",    fstream::in);
+    ifstream data_file         ("./out/plaintext.hex", fstream::in);
+    ifstream sha2_256_hash_file("./out/sha2_256.hex", fstream::in);
+    ifstream sha2_512_hash_file("./out/sha2_512.hex", fstream::in);
 
     if (!data_file.is_open())        { fprintf(stderr, "Error: cannot open ./out/plaintext.hex\n"); return 1; }
-    if (!sha256_hash_file.is_open()) { fprintf(stderr, "Error: cannot open ./out/sha256.hex\n");    return 1; }
-    if (!sha512_hash_file.is_open()) { fprintf(stderr, "Error: cannot open ./out/sha512.hex\n");    return 1; }
+    if (!sha2_256_hash_file.is_open()) { fprintf(stderr, "Error: cannot open ./out/sha2_256.hex\n");    return 1; }
+    if (!sha2_512_hash_file.is_open()) { fprintf(stderr, "Error: cannot open ./out/sha2_512.hex\n");    return 1; }
 
     uint8_t *data = (uint8_t *) malloc(D * sizeof(uint8_t));
     string data_str;
     getline(data_file, data_str);
     get(data_str, data, D);
 
-    SHA *s = new SHA();
+    SHA2 *s = new SHA2();
 
     int K;
     string hash_str;
@@ -94,19 +94,19 @@ int main(int argc, char *argv[])
     K        = 32;
     hash_ref = (uint8_t *) malloc(K * sizeof(uint8_t));
     hash_res = (uint8_t *) malloc(K * sizeof(uint8_t));
-    getline(sha256_hash_file, hash_str);
+    getline(sha2_256_hash_file, hash_str);
     get(hash_str, hash_ref, K);
-    s->SHA256(data, D, hash_res);
-    compare(hash_res, hash_ref, K, "SHA256");
+    s->SHA2_256(data, D, hash_res);
+    compare(hash_res, hash_ref, K, "SHA2_256");
     free(hash_ref); free(hash_res);
 
     K        = 64;
     hash_ref = (uint8_t *) malloc(K * sizeof(uint8_t));
     hash_res = (uint8_t *) malloc(K * sizeof(uint8_t));
-    getline(sha512_hash_file, hash_str);
+    getline(sha2_512_hash_file, hash_str);
     get(hash_str, hash_ref, K);
-    s->SHA512(data, D, hash_res);
-    compare(hash_res, hash_ref, K, "SHA512");
+    s->SHA2_512(data, D, hash_res);
+    compare(hash_res, hash_ref, K, "SHA2_512");
     free(hash_ref); free(hash_res);
 
     free(data);

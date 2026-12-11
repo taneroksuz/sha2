@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module sha_tb;
+module sha2_tb;
 
   localparam CLK_PERIOD = 10;
   localparam WATCHDOG = 1_000_000;
@@ -10,51 +10,51 @@ module sha_tb;
 
   logic          rst;
 
-  logic [ 511:0] sha256_data;
-  logic [  63:0] sha256_index;
-  logic          sha256_enable;
-  logic [ 255:0] sha256_hash;
-  logic          sha256_ready;
+  logic [ 511:0] sha2_256_data;
+  logic [  63:0] sha2_256_index;
+  logic          sha2_256_enable;
+  logic [ 255:0] sha2_256_hash;
+  logic          sha2_256_ready;
 
-  logic [1023:0] sha512_data;
-  logic [ 127:0] sha512_index;
-  logic          sha512_enable;
-  logic [ 511:0] sha512_hash;
-  logic          sha512_ready;
+  logic [1023:0] sha2_512_data;
+  logic [ 127:0] sha2_512_index;
+  logic          sha2_512_enable;
+  logic [ 511:0] sha2_512_hash;
+  logic          sha2_512_ready;
 
-  sha #(
+  sha2 #(
       .VARIANT(256)
-  ) u_sha256 (
+  ) u_sha2_256 (
       .rst   (rst),
       .clk   (clk),
-      .Data  (sha256_data),
-      .Index (sha256_index),
-      .Enable(sha256_enable),
-      .Hash  (sha256_hash),
-      .Ready (sha256_ready)
+      .Data  (sha2_256_data),
+      .Index (sha2_256_index),
+      .Enable(sha2_256_enable),
+      .Hash  (sha2_256_hash),
+      .Ready (sha2_256_ready)
   );
 
-  sha #(
+  sha2 #(
       .VARIANT(512)
-  ) u_sha512 (
+  ) u_sha2_512 (
       .rst   (rst),
       .clk   (clk),
-      .Data  (sha512_data),
-      .Index (sha512_index),
-      .Enable(sha512_enable),
-      .Hash  (sha512_hash),
-      .Ready (sha512_ready)
+      .Data  (sha2_512_data),
+      .Index (sha2_512_index),
+      .Enable(sha2_512_enable),
+      .Hash  (sha2_512_hash),
+      .Ready (sha2_512_ready)
   );
 
   integer errors;
   integer pt_bytes;
-  integer sha256_padded, sha512_padded;
-  integer sha256_blocks, sha512_blocks;
+  integer sha2_256_padded, sha2_512_padded;
+  integer sha2_256_blocks, sha2_512_blocks;
 
-  reg [7:0] sha256_exp[];
-  reg [7:0] sha512_exp[];
-  reg [7:0] sha256_res[];
-  reg [7:0] sha512_res[];
+  reg [7:0] sha2_256_exp[];
+  reg [7:0] sha2_512_exp[];
+  reg [7:0] sha2_256_res[];
+  reg [7:0] sha2_512_res[];
 
   reg [7:0] raw       [];
   reg [7:0] data      [];
@@ -89,7 +89,7 @@ module sha_tb;
     $fclose(f);
   endtask
 
-  task automatic pad_sha256(input integer msg_len, input integer padded_len);
+  task automatic pad_sha2_256(input integer msg_len, input integer padded_len);
     longint bit_len;
     data = new[padded_len];
     for (int i = 0; i < msg_len; i++) data[i] = raw[i];
@@ -100,7 +100,7 @@ module sha_tb;
       data[padded_len-8+i] = 8'((bit_len >> (56 - i * 8)) & longint'(8'hFF));
   endtask
 
-  task automatic pad_sha512(input integer msg_len, input integer padded_len);
+  task automatic pad_sha2_512(input integer msg_len, input integer padded_len);
     longint bit_len;
     data512 = new[padded_len];
     for (int i = 0; i < msg_len; i++) data512[i] = raw[i];
@@ -116,14 +116,14 @@ module sha_tb;
     reg match;
     match = 1;
     for (int i = 0; i < 32; i++)
-      if (sha256_res[i] !== sha256_exp[i]) begin
+      if (sha2_256_res[i] !== sha2_256_exp[i]) begin
         match = 0;
         break;
       end
     $write("%s HASH: ", label);
-    for (int i = 0; i < 32; i++) $write("%02h", sha256_res[i]);
+    for (int i = 0; i < 32; i++) $write("%02h", sha2_256_res[i]);
     $write("\n%s ORIG: ", label);
-    for (int i = 0; i < 32; i++) $write("%02h", sha256_exp[i]);
+    for (int i = 0; i < 32; i++) $write("%02h", sha2_256_exp[i]);
     $write("\n");
     if (match) $display("%s TEST SUCCEEDED", label);
     else $display("%s TEST FAILED", label);
@@ -134,25 +134,25 @@ module sha_tb;
     reg match;
     match = 1;
     for (int i = 0; i < 64; i++)
-      if (sha512_res[i] !== sha512_exp[i]) begin
+      if (sha2_512_res[i] !== sha2_512_exp[i]) begin
         match = 0;
         break;
       end
     $write("%s HASH: ", label);
-    for (int i = 0; i < 64; i++) $write("%02h", sha512_res[i]);
+    for (int i = 0; i < 64; i++) $write("%02h", sha2_512_res[i]);
     $write("\n%s ORIG: ", label);
-    for (int i = 0; i < 64; i++) $write("%02h", sha512_exp[i]);
+    for (int i = 0; i < 64; i++) $write("%02h", sha2_512_exp[i]);
     $write("\n");
     if (match) $display("%s TEST SUCCEEDED", label);
     else $display("%s TEST FAILED", label);
     if (!match) errors++;
   endtask
 
-  task automatic feed_sha256(input integer blocks);
+  task automatic feed_sha2_256(input integer blocks);
     integer blk, timeout;
     for (blk = 0; blk < blocks; blk++) begin
       @(posedge clk);
-      sha256_data = {
+      sha2_256_data = {
         data[blk*64+60],
         data[blk*64+61],
         data[blk*64+62],
@@ -218,27 +218,27 @@ module sha_tb;
         data[blk*64+2],
         data[blk*64+3]
       };
-      sha256_index = 64'(blk) + 1;
-      sha256_enable = 1;
+      sha2_256_index = 64'(blk) + 1;
+      sha2_256_enable = 1;
       @(posedge clk);
-      sha256_enable = 0;
+      sha2_256_enable = 0;
       timeout = 0;
-      while (!sha256_ready) begin
+      while (!sha2_256_ready) begin
         @(posedge clk);
         timeout++;
         if (timeout >= WATCHDOG) begin
-          $display("[SHA256] WATCHDOG timeout at block %0d", blk);
+          $display("[sha2_256] WATCHDOG timeout at block %0d", blk);
           $finish;
         end
       end
     end
   endtask
 
-  task automatic feed_sha512(input integer blocks);
+  task automatic feed_sha2_512(input integer blocks);
     integer blk, timeout;
     for (blk = 0; blk < blocks; blk++) begin
       @(posedge clk);
-      sha512_data = {
+      sha2_512_data = {
         data512[blk*128+120],
         data512[blk*128+121],
         data512[blk*128+122],
@@ -368,16 +368,16 @@ module sha_tb;
         data512[blk*128+6],
         data512[blk*128+7]
       };
-      sha512_index = 128'(blk) + 1;
-      sha512_enable = 1;
+      sha2_512_index = 128'(blk) + 1;
+      sha2_512_enable = 1;
       @(posedge clk);
-      sha512_enable = 0;
+      sha2_512_enable = 0;
       timeout = 0;
-      while (!sha512_ready) begin
+      while (!sha2_512_ready) begin
         @(posedge clk);
         timeout++;
         if (timeout >= WATCHDOG) begin
-          $display("[SHA512] WATCHDOG timeout at block %0d", blk);
+          $display("[sha2_512] WATCHDOG timeout at block %0d", blk);
           $finish;
         end
       end
@@ -390,40 +390,40 @@ module sha_tb;
       $finish;
     end
 
-    sha256_padded = ((pt_bytes + 9 + 63) / 64) * 64;
-    sha512_padded = ((pt_bytes + 17 + 127) / 128) * 128;
-    sha256_blocks = sha256_padded / 64;
-    sha512_blocks = sha512_padded / 128;
+    sha2_256_padded = ((pt_bytes + 9 + 63) / 64) * 64;
+    sha2_512_padded = ((pt_bytes + 17 + 127) / 128) * 128;
+    sha2_256_blocks = sha2_256_padded / 64;
+    sha2_512_blocks = sha2_512_padded / 128;
 
     get_bytes("plaintext.hex", raw, pt_bytes);
-    sha256_exp = new[32];
-    sha512_exp = new[64];
-    get_bytes("sha256.hex", sha256_exp, 32);
-    get_bytes("sha512.hex", sha512_exp, 64);
+    sha2_256_exp = new[32];
+    sha2_512_exp = new[64];
+    get_bytes("sha2_256.hex", sha2_256_exp, 32);
+    get_bytes("sha2_512.hex", sha2_512_exp, 64);
 
-    pad_sha256(pt_bytes, sha256_padded);
-    pad_sha512(pt_bytes, sha512_padded);
+    pad_sha2_256(pt_bytes, sha2_256_padded);
+    pad_sha2_512(pt_bytes, sha2_512_padded);
 
-    $display("[TB] plaintext: %0d bytes -> SHA256 blocks: %0d, SHA512 blocks: %0d", pt_bytes,
-             sha256_blocks, sha512_blocks);
+    $display("[TB] plaintext: %0d bytes -> sha2_256 blocks: %0d, sha2_512 blocks: %0d", pt_bytes,
+             sha2_256_blocks, sha2_512_blocks);
 
     errors        = 0;
-    sha256_enable = 0;
-    sha512_enable = 0;
+    sha2_256_enable = 0;
+    sha2_512_enable = 0;
     rst           = 0;
     repeat (4) @(posedge clk);
     rst = 1;
     repeat (2) @(posedge clk);
 
-    sha256_res = new[32];
-    feed_sha256(sha256_blocks);
-    for (int i = 0; i < 32; i++) sha256_res[i] = sha256_hash[255-i*8-:8];
-    compare32("[SHA256]");
+    sha2_256_res = new[32];
+    feed_sha2_256(sha2_256_blocks);
+    for (int i = 0; i < 32; i++) sha2_256_res[i] = sha2_256_hash[255-i*8-:8];
+    compare32("[sha2_256]");
 
-    sha512_res = new[64];
-    feed_sha512(sha512_blocks);
-    for (int i = 0; i < 64; i++) sha512_res[i] = sha512_hash[511-i*8-:8];
-    compare64("[SHA512]");
+    sha2_512_res = new[64];
+    feed_sha2_512(sha2_512_blocks);
+    for (int i = 0; i < 64; i++) sha2_512_res[i] = sha2_512_hash[511-i*8-:8];
+    compare64("[sha2_512]");
 
     if (errors == 0) $display("All tests PASSED.");
     else $display("%0d test(s) FAILED.", errors);

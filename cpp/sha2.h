@@ -1,5 +1,5 @@
-#ifndef SHA_H
-#define SHA_H
+#ifndef SHA2_H
+#define SHA2_H
 
 #include <cstdint>
 #include <cstdlib>
@@ -11,7 +11,7 @@
 
 using namespace std;
 
-class SHA
+class SHA2
 {
   private:
 
@@ -29,13 +29,13 @@ class SHA
 
     template <class T> int MASSAGE_BLOCK(uint8_t *in, int length, T **massage);
 
-    template <class T> void SHA_ALGORITHM(int N, T *H, T *M, T *K);
+    template <class T> void SHA2_ALGORITHM(int N, T *H, T *M, T *K);
 
   public:
 
-    void SHA256(uint8_t *in, int length, uint8_t *out);
+    void SHA2_256(uint8_t *in, int length, uint8_t *out);
 
-    void SHA512(uint8_t *in, int length, uint8_t *out);
+    void SHA2_512(uint8_t *in, int length, uint8_t *out);
 
 };
 
