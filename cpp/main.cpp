@@ -31,7 +31,7 @@ void get(string in,uint8_t *out, int num)
 }
 
 
-void compare(uint8_t *computed, uint8_t *expected, int num, const char *label)
+bool compare(uint8_t *computed, uint8_t *expected, int num, const char *label)
 {
     bool res = true;
     for (int i = 0; i < num; i++)
@@ -59,6 +59,8 @@ void compare(uint8_t *computed, uint8_t *expected, int num, const char *label)
         printf("\x1B[1;31mTEST FAILED\x1B[0m\n");
 
     printf("\n");
+
+    return res;
 }
 
 int main(int argc, char *argv[])
@@ -71,13 +73,13 @@ int main(int argc, char *argv[])
 
     int D = atoi(argv[1]);
 
-    ifstream data_file         ("./out/plaintext.hex", fstream::in);
-    ifstream sha2_256_hash_file("./out/sha2_256.hex", fstream::in);
-    ifstream sha2_512_hash_file("./out/sha2_512.hex", fstream::in);
+    ifstream data_file         ("plaintext.hex", fstream::in);
+    ifstream sha2_256_hash_file("sha2_256.hex", fstream::in);
+    ifstream sha2_512_hash_file("sha2_512.hex", fstream::in);
 
-    if (!data_file.is_open())        { fprintf(stderr, "Error: cannot open ./out/plaintext.hex\n"); return 1; }
-    if (!sha2_256_hash_file.is_open()) { fprintf(stderr, "Error: cannot open ./out/sha2_256.hex\n");    return 1; }
-    if (!sha2_512_hash_file.is_open()) { fprintf(stderr, "Error: cannot open ./out/sha2_512.hex\n");    return 1; }
+    if (!data_file.is_open())        { fprintf(stderr, "Error: cannot open plaintext.hex\n"); return 1; }
+    if (!sha2_256_hash_file.is_open()) { fprintf(stderr, "Error: cannot open sha2_256.hex\n");    return 1; }
+    if (!sha2_512_hash_file.is_open()) { fprintf(stderr, "Error: cannot open sha2_512.hex\n");    return 1; }
 
     uint8_t *data = (uint8_t *) malloc(D * sizeof(uint8_t));
     string data_str;
@@ -86,6 +88,7 @@ int main(int argc, char *argv[])
 
     SHA2 *s = new SHA2();
 
+    bool pass = true;
     int K;
     string hash_str;
     uint8_t *hash_ref;
@@ -97,7 +100,7 @@ int main(int argc, char *argv[])
     getline(sha2_256_hash_file, hash_str);
     get(hash_str, hash_ref, K);
     s->SHA2_256(data, D, hash_res);
-    compare(hash_res, hash_ref, K, "SHA2_256");
+    pass &= compare(hash_res, hash_ref, K, "SHA2_256");
     free(hash_ref); free(hash_res);
 
     K        = 64;
@@ -106,11 +109,11 @@ int main(int argc, char *argv[])
     getline(sha2_512_hash_file, hash_str);
     get(hash_str, hash_ref, K);
     s->SHA2_512(data, D, hash_res);
-    compare(hash_res, hash_ref, K, "SHA2_512");
+    pass &= compare(hash_res, hash_ref, K, "SHA2_512");
     free(hash_ref); free(hash_res);
 
     free(data);
     delete s;
 
-    return 0;
+    return pass ? 0 : 1;
 }

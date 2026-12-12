@@ -227,8 +227,7 @@ module sha2_tb;
         @(posedge clk);
         timeout++;
         if (timeout >= WATCHDOG) begin
-          $display("[sha2_256] WATCHDOG timeout at block %0d", blk);
-          $finish;
+          $fatal(1, "[sha2_256] WATCHDOG timeout at block %0d", blk);
         end
       end
     end
@@ -377,8 +376,7 @@ module sha2_tb;
         @(posedge clk);
         timeout++;
         if (timeout >= WATCHDOG) begin
-          $display("[sha2_512] WATCHDOG timeout at block %0d", blk);
-          $finish;
+          $fatal(1, "[sha2_512] WATCHDOG timeout at block %0d", blk);
         end
       end
     end
@@ -386,8 +384,7 @@ module sha2_tb;
 
   initial begin
     if (!$value$plusargs("PLAINTEXT_BYTES=%d", pt_bytes)) begin
-      $display("ERROR: +PLAINTEXT_BYTES=<n> required");
-      $finish;
+      $fatal(1, "ERROR: +PLAINTEXT_BYTES=<n> required");
     end
 
     sha2_256_padded = ((pt_bytes + 9 + 63) / 64) * 64;
@@ -426,7 +423,7 @@ module sha2_tb;
     compare64("[sha2_512]");
 
     if (errors == 0) $display("All tests PASSED.");
-    else $display("%0d test(s) FAILED.", errors);
+    else $fatal(1, "%0d test(s) FAILED.", errors);
 
     $finish;
   end
